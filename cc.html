@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MR CLEAN | Sistema de Limpieza Escolar</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f5f8fc;
+        }
+
+        aside {
+            width: 220px;
+            background: #142d4b;
+            padding: 20px 12px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            color: white;
+            font-size: 25px;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0 30px;
+        }
+
+        nav {
+            display: grid;
+            gap: 7px;
+        }
+
+        nav button {
+            padding: 14px;
+            border: none;
+            color: white;
+            background: transparent;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        nav button:hover,
+        nav button.active {
+            background: #236eb4;
+        }
+
+        main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .seccion {
+            display: none;
+        }
+
+        .seccion.active {
+            display: block;
+        }
+
+        h1 {
+            color: #142d4b;
+            font-size: 27px;
+        }
+
+        h2 {
+            color: #142d4b;
+        }
+
+        p {
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .barra-fondo {
+            width: 100%;
+            max-width: 600px;
+            height: 30px;
+            background: #dce5ef;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        #barra {
+            width: 0%;
+            height: 100%;
+            background: #236eb4;
+            transition: width 0.3s;
+        }
+
+        .dato {
+            margin-top: 12px;
+            font-size: 17px;
+        }
+
+        .lista {
+            display: grid;
+            gap: 15px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 15px;
+            border-radius: 7px;
+            font-size: 18px;
+        }
+
+        .tarea {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 17px;
+        }
+
+        .tarea input {
+            width: 18px;
+            height: 18px;
+            accent-color: #236eb4;
+        }
+
+        .boton {
+            margin-top: 20px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #236eb4;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .boton:hover {
+            background: #142d4b;
+        }
+
+        #textoReporte {
+            white-space: pre-wrap;
+            font-family: monospace;
+            background: #f5f8fc;
+            padding: 15px;
+        }
+
+        dialog {
+            width: min(650px, 90%);
+            border: none;
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        dialog::backdrop {
+            background: #0008;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                display: block;
+            }
+
+            aside {
+                width: 100%;
+            }
+
+            nav {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            main {
+                padding: 25px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <div class="logo">MR CLEAN</div>
+
+        <nav>
+            <button class="active" data-seccion="inicio">INICIO</button>
+            <button data-seccion="areas">ÁREAS ESCOLARES</button>
+            <button data-seccion="actividades">ACTIVIDADES</button>
+            <button data-seccion="ecologia">ECOLOGÍA</button>
+            <button data-seccion="reportes">REPORTES</button>
+        </nav>
+    </aside>
+
+    <main>
+
+        <!-- INICIO -->
+        <section id="inicio" class="seccion active">
+
+            <h1>Bienvenido a MR CLEAN</h1>
+
+            <p>
+                Sistema de organización y seguimiento de limpieza escolar.<br>
+                Registra actividades y mejora el cuidado de tu escuela.
+            </p>
+
+            <h2>Progreso general</h2>
+
+            <div class="barra-fondo">
+                <div id="barra"></div>
+            </div>
+
+            <div class="dato" id="contador">
+                Actividades completadas: 0
+            </div>
+
+            <div class="dato" id="porcentaje">
+                Porcentaje de avance: 0%
+            </div>
+
+        </section>
+
+        <!-- AREAS ESCOLARES -->
+        <section id="areas" class="seccion">
+
+            <h1>Áreas escolares</h1>
+
+            <div class="lista">
+                <div class="tarjeta">• Salones de clases</div>
+                <div class="tarjeta">• Baños</div>
+                <div class="tarjeta">• Patio escolar</div>
+                <div class="tarjeta">• Biblioteca</div>
+                <div class="tarjeta">• Cafetería</div>
+                <div class="tarjeta">• Áreas verdes</div>
+            </div>
+
+        </section>
+
+        <!-- ACTIVIDADES -->
+        <section id="actividades" class="seccion">
+
+            <h1>Actividades de limpieza</h1>
+
+            <div id="listaTareas" class="lista"></div>
+
+            <button class="boton" id="reiniciar">
+                REINICIAR ACTIVIDADES
+            </button>
+
+        </section>
+
+        <!-- ECOLOGIA -->
+        <section id="ecologia" class="seccion">
+
+            <h1>Cuidado del medio ambiente</h1>
+
+            <div class="lista">
+                <div class="tarjeta">
+                    • Separar la basura correctamente.
+                </div>
+
+                <div class="tarjeta">
+                    • Ahorrar agua al limpiar.
+                </div>
+
+                <div class="tarjeta">
+                    • Apagar las luces cuando no se utilicen.
+                </div>
+
+                <div class="tarjeta">
+                    • Reciclar papel y plástico.
+                </div>
+
+                <div class="tarjeta">
+                    • Cuidar las plantas de la escuela.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- REPORTES -->
+        <section id="reportes" class="seccion">
+
+            <h1>Reporte de actividades</h1>
+
+            <button class="boton" id="generar">
+                GENERAR REPORTE
+            </button>
+
+        </section>
+
+    </main>
+
+    <dialog id="modalReporte">
+
+        <h2>Reporte MR CLEAN</h2>
+
+        <div id="textoReporte"></div>
+
+        <button class="boton" id="cerrarReporte">
+            CERRAR
+        </button>
+
+    </dialog>
+
+    <script>
+
+        const tareas = [
+            "Barrer los salones",
+            "Limpiar los pizarrones",
+            "Vaciar los botes de basura",
+            "Limpiar los baños",
+            "Regar las plantas",
+            "Recoger basura del patio",
+            "Limpiar las ventanas",
+            "Ordenar las áreas comunes"
+        ];
+
+        const listaTareas = document.getElementById("listaTareas");
+
+        const barra = document.getElementById("barra");
+
+        const contador = document.getElementById("contador");
+
+        const porcentaje = document.getElementById("porcentaje");
+
+        const modalReporte = document.getElementById("modalReporte");
+
+
+        // CARGAR ACTIVIDADES GUARDADAS
+
+        function cargarEstado() {
+
+            try {
+                return JSON.parse(
+                    localStorage.getItem("mrCleanActividades")
+                ) || {};
+            } catch {
+                return {};
+            }
+
+        }
+
+
+        // GUARDAR ACTIVIDADES
+
+        function guardarEstado() {
+
+            const estado = {};
+
+            document.querySelectorAll(".tarea input")
+                .forEach((check, i) => {
+
+                    estado[i] = check.checked;
+
+                });
+
+            localStorage.setItem(
+                "mrCleanActividades",
+                JSON.stringify(estado)
+            );
+
+        }
+
+
+        // ACTUALIZAR PROGRESO
+
+        function actualizarProgreso() {
+
+            const checks = [
+                ...document.querySelectorAll(".tarea input")
+            ];
+
+            const completadas = checks.filter(
+                check => check.checked
+            ).length;
+
+            const avance = Math.round(
+                completadas * 100 / tareas.length
+            );
+
+            barra.style.width = avance + "%";
+
+            contador.textContent =
+                "Actividades completadas: " + completadas;
+
+            porcentaje.textContent =
+                "Porcentaje de avance: " + avance + "%";
+
+        }
+
+
+        // CREAR LISTA DE ACTIVIDADES
+
+        function crearTareas() {
+
+            const estado = cargarEstado();
+
+            tareas.forEach((tarea, i) => {
+
+                const etiqueta = document.createElement("label");
+
+                etiqueta.className = "tarea";
+
+                const check = document.createElement("input");
+
+                check.type = "checkbox";
+
+                check.checked = estado[i] === true;
+
+                check.addEventListener("change", () => {
+
+                    guardarEstado();
+
+                    actualizarProgreso();
+
+                });
+
+                const texto = document.createElement("span");
+
+                texto.textContent = tarea;
+
+                etiqueta.append(check, texto);
+
+                listaTareas.appendChild(etiqueta);
+
+            });
+
+            actualizarProgreso();
+
+        }
+
+
+        // CAMBIAR SECCIONES DEL MENU
+
+        document.querySelectorAll("nav button").forEach(boton => {
+
+            boton.addEventListener("click", () => {
+
+                document.querySelectorAll(".seccion")
+                    .forEach(seccion => {
+                        seccion.classList.remove("active");
+                    });
+
+                document.getElementById(
+                    boton.dataset.seccion
+                ).classList.add("active");
+
+                document.querySelectorAll("nav button")
+                    .forEach(b => {
+                        b.classList.remove("active");
+                    });
+
+                boton.classList.add("active");
+
+            });
+
+        });
+
+
+        // REINICIAR ACTIVIDADES
+
+        document.getElementById("reiniciar")
+            .addEventListener("click", () => {
+
+                if (confirm(
+                    "¿Deseas reiniciar todas las actividades?"
+                )) {
+
+                    document.querySelectorAll(".tarea input")
+                        .forEach(check => {
+                            check.checked = false;
+                        });
+
+                    guardarEstado();
+
+                    actualizarProgreso();
+
+                }
+
+            });
+
+
+        // GENERAR REPORTE
+
+        document.getElementById("generar")
+            .addEventListener("click", () => {
+
+                const checks = [
+                    ...document.querySelectorAll(".tarea input")
+                ];
+
+                const completadas = checks.filter(
+                    check => check.checked
+                ).length;
+
+                const pendientes = tareas.length - completadas;
+
+                const avance = Math.round(
+                    completadas * 100 / tareas.length
+                );
+
+                const lineas = [
+                    "MR CLEAN - REPORTE ESCOLAR",
+                    "============================",
+                    "",
+                    "Actividades completadas: " + completadas,
+                    "Actividades pendientes: " + pendientes,
+                    "Progreso: " + avance + "%",
+                    "",
+                    ...tareas.map((tarea, i) =>
+                        (checks[i].checked ? "[X] " : "[ ] ") + tarea
+                    )
+                ];
+
+                document.getElementById("textoReporte")
+                    .textContent = lineas.join("\n");
+
+                modalReporte.showModal();
+
+            });
+
+
+        // CERRAR REPORTE
+
+        document.getElementById("cerrarReporte")
+            .addEventListener("click", () => {
+
+                modalReporte.close();
+
+            });
+
+
+        // INICIAR PROGRAMA
+
+        crearTareas();
+
+    </script>
+
+</body>
+</html>
